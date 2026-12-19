@@ -165,7 +165,10 @@
 
 <script>
   // URL Endpoint Firebase berdasarkan struktur database kamu
-  const FIREBASE_BASE_URL = "https://firebasedatabase.app";
+  const DB_HOST = "tes-data-6d6e8-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const DB_PATH = "Favorite%20Videos/FavoriteVideoList";
+  const FIREBASE_BASE_URL = `https://${DB_HOST}/${DB_PATH}`;
+
 
   let allVideos = [];
 
