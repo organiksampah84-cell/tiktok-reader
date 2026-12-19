@@ -16,7 +16,7 @@
       padding: 20px;
     }
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       background: #ffffff;
       padding: 24px;
@@ -93,6 +93,19 @@
     a.btn-link:hover {
       background-color: #e02449;
     }
+    button.btn-copy {
+      padding: 6px 10px;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.btn-copy:hover {
+      background-color: #dbeafe;
+    }
     button.btn-delete {
       padding: 6px 10px;
       background-color: #fee2e2;
@@ -148,10 +161,10 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 60px;">No</th>
-          <th style="width: 190px;">Tanggal Disimpan</th>
+          <th style="width: 55px;">No</th>
+          <th style="width: 185px;">Tanggal Disimpan</th>
           <th>Link Video</th>
-          <th style="width: 185px;">Aksi</th>
+          <th style="width: 245px;">Aksi</th>
         </tr>
       </thead>
       <tbody id="videoTableBody">
@@ -164,11 +177,9 @@
 </div>
 
 <script>
-  // URL Endpoint Firebase berdasarkan struktur database kamu
   const DB_HOST = "tes-data-6d6e8-default-rtdb.asia-southeast1.firebasedatabase.app";
   const DB_PATH = "Likes%20and%20Favorites/Favorite%20Videos/FavoriteVideoList";
   const FIREBASE_BASE_URL = `https://${DB_HOST}/${DB_PATH}`;
-
 
   let allVideos = [];
 
@@ -176,9 +187,17 @@
   const tableBody = document.getElementById('videoTableBody');
   const statsText = document.getElementById('statsText');
 
-  // Ambil data saat halaman pertama kali dimuat
   window.addEventListener('DOMContentLoaded', loadDataFromFirebase);
   searchInput.addEventListener('input', updateView);
+
+  // Mengonversi https://tiktokv.com -> https://tiktok.com
+  function formatTikTokUrl(rawUrl) {
+    const match = rawUrl.match(/\/video\/(\d+)/);
+    if (match && match[1]) {
+      return `https://tiktok.com{match[1]}/`;
+    }
+    return rawUrl;
+  }
 
   async function loadDataFromFirebase() {
     statsText.textContent = "Memuat data dari Firebase...";
@@ -196,20 +215,17 @@
         return;
       }
 
-      // Firebase mengembalikan Array (jika indeks berurutan) atau Object (jika ada indeks yang sudah dihapus).
-      // Kita simpan key asli dari Firebase agar penghapusan tepat sasaran.
       const parsedList = [];
       Object.entries(rawData).forEach(([firebaseKey, item]) => {
         if (item && item.Date && item.Link) {
           parsedList.push({
             firebaseKey: firebaseKey,
             Date: item.Date,
-            Link: item.Link
+            Link: formatTikTokUrl(item.Link)
           });
         }
       });
 
-      // Urutkan dari terlama ke terbaru berdasarkan properti "Date"
       allVideos = parsedList.sort((a, b) => {
         const dateA = new Date(a.Date.replace(' ', 'T'));
         const dateB = new Date(b.Date.replace(' ', 'T'));
@@ -224,8 +240,27 @@
     }
   }
 
+  async function copyLink(url, btnElement) {
+    try {
+      await navigator.clipboard.writeText(url);
+      const originalText = btnElement.textContent;
+      btnElement.textContent = "Tersalin!";
+      btnElement.style.backgroundColor = "#dcfce7";
+      btnElement.style.color = "#15803d";
+      btnElement.style.borderColor = "#bbf7d0";
+
+      setTimeout(() => {
+        btnElement.textContent = originalText;
+        btnElement.style.backgroundColor = "";
+        btnElement.style.color = "";
+        btnElement.style.borderColor = "";
+      }, 1500);
+    } catch (err) {
+      alert("Gagal menyalin link: " + err);
+    }
+  }
+
   async function deleteVideo(firebaseKey, btnElement) {
-    // Konfirmasi opsional agar tidak kepencet, hapus baris if ini jika ingin langsung hapus tanpa tanya
     if (!confirm("Hapus video ini secara permanen dari Firebase?")) return;
 
     btnElement.disabled = true;
@@ -241,7 +276,6 @@
         throw new Error(`Gagal menghapus (Status: ${response.status})`);
       }
 
-      // Hapus dari array lokal dan perbarui tampilan tabel
       allVideos = allVideos.filter(item => item.firebaseKey !== firebaseKey);
       updateView();
     } catch (error) {
@@ -275,7 +309,8 @@
         <td style="word-break: break-all;">${video.Link}</td>
         <td>
           <div class="actions">
-            <a href="${video.Link}" target="_blank" rel="noopener noreferrer" class="btn-link">Buka Video</a>
+            <a href="${video.Link}" target="_blank" rel="noopener noreferrer" class="btn-link">Buka</a>
+            <button class="btn-copy" onclick="copyLink('${video.Link}', this)" title="Salin link video">Salin</button>
             <button class="btn-delete" onclick="deleteVideo('${video.firebaseKey}', this)" title="Hapus permanen dari Firebase">Buang</button>
           </div>
         </td>
