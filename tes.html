@@ -104,13 +104,15 @@
   });
 
   // PERBAIKAN: gabung string biasa, tanpa template literal "$" yang bisa terpotong filter URL
-  function formatTikTokUrl(rawUrl) {
+    function formatTikTokUrl(rawUrl) {
     const match = rawUrl.match(/\/video\/(\d+)/);
     if (match && match[1]) {
-      return TIKTOK_WEB + "/video/" + match[1] + "/";
+      const atSymbol = String.fromCharCode(64);
+      return "https://www.tiktok.com/" + atSymbol + "/video/" + match[1] + "/";
     }
     return rawUrl;
   }
+
 
   async function loadDataFromFirebase() {
     statsText.textContent = "Memuat data dari Firebase...";
