@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: #f4f5f7; color: #1f2937; margin: 0; padding: 20px; }
-    .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
     h1 { margin-top: 0; font-size: 22px; color: #111827; }
     .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; padding: 16px; background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; }
     input[type="text"] { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
@@ -20,13 +20,6 @@
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
     th { background-color: #f3f4f6; font-weight: 600; position: sticky; top: 0; z-index: 10; }
     tr:hover { background-color: #f9fafb; }
-    .preview-box { display: flex; align-items: center; gap: 12px; min-width: 250px; max-width: 360px; }
-    .preview-thumb { width: 54px; height: 72px; object-fit: cover; border-radius: 6px; background: #e5e7eb; flex-shrink: 0; }
-    .preview-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
-    .preview-author { font-weight: 600; font-size: 13px; color: #111827; }
-    .preview-title { font-size: 12px; color: #4b5563; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
-    .preview-loading { font-size: 12px; color: #9ca3af; font-style: italic; }
-    .preview-error { display: inline-block; padding: 6px 10px; background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; font-size: 12px; font-weight: 600; }
     .actions { display: flex; gap: 6px; }
     a.btn-link { display: inline-block; padding: 6px 12px; background-color: #fe2c55; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 13px; white-space: nowrap; }
     a.btn-link:hover { background-color: #e02449; }
@@ -63,15 +56,14 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 50px;">No</th>
-          <th style="width: 155px;">Tanggal</th>
-          <th style="width: 330px;">Preview Video</th>
+          <th style="width: 60px;">No</th>
+          <th style="width: 185px;">Tanggal</th>
           <th>Link Video</th>
-          <th style="width: 210px;">Aksi</th>
+          <th style="width: 220px;">Aksi</th>
         </tr>
       </thead>
       <tbody id="videoTableBody">
-        <tr><td colspan="5" class="empty">Mengambil data dari Firebase...</td></tr>
+        <tr><td colspan="4" class="empty">Mengambil data dari Firebase...</td></tr>
       </tbody>
     </table>
   </div>
@@ -81,13 +73,11 @@
   const DB_HOST = "tes-data-6d6e8-default-rtdb.asia-southeast1.firebasedatabase.app";
   const DB_PATH = "Likes%20and%20Favorites/Favorite%20Videos/FavoriteVideoList";
   const FIREBASE_BASE_URL = "https://" + DB_HOST + "/" + DB_PATH;
-  const TIKTOK_WEB = "https://www.tiktok.com";
 
   const ITEMS_PER_PAGE = 20;
   let allVideos = [];
   let filteredVideos = [];
   let currentPage = 1;
-  const previewCache = new Map();
 
   const searchInput = document.getElementById('searchInput');
   const tableBody = document.getElementById('videoTableBody');
@@ -103,8 +93,7 @@
     updateView();
   });
 
-  // PERBAIKAN: gabung string biasa, tanpa template literal "$" yang bisa terpotong filter URL
-    function formatTikTokUrl(rawUrl) {
+  function formatTikTokUrl(rawUrl) {
     const match = rawUrl.match(/\/video\/(\d+)/);
     if (match && match[1]) {
       const atSymbol = String.fromCharCode(64);
@@ -112,7 +101,6 @@
     }
     return rawUrl;
   }
-
 
   async function loadDataFromFirebase() {
     statsText.textContent = "Memuat data dari Firebase...";
@@ -153,7 +141,7 @@
     } catch (error) {
       console.error("Gagal mengambil data:", error);
       statsText.textContent = "Gagal memuat data.";
-      tableBody.innerHTML = '<tr><td colspan="5" class="empty" style="color:#b91c1c;">Error: ' + error.message + '</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="4" class="empty" style="color:#b91c1c;">Error: ' + error.message + '</td></tr>';
     }
   }
 
@@ -187,7 +175,7 @@
     btnNext.disabled = currentPage >= totalPages;
 
     if (total === 0) {
-      tableBody.innerHTML = '<tr><td colspan="5" class="empty">Tidak ada video yang ditampilkan.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="4" class="empty">Tidak ada video yang ditampilkan.</td></tr>';
       return;
     }
 
@@ -198,9 +186,6 @@
       return '<tr>' +
         '<td>' + (startIndex + idx + 1) + '</td>' +
         '<td>' + video.Date + '</td>' +
-        '<td><div class="preview-box" id="preview-' + video.firebaseKey + '">' +
-          '<span class="preview-loading">Memuat preview...</span>' +
-        '</div></td>' +
         '<td style="word-break: break-all;"><a href="' + video.Link + '" target="_blank" rel="noopener" style="color:#2563eb;">' + video.Link + '</a></td>' +
         '<td><div class="actions">' +
           '<a class="btn-link" href="' + video.Link + '" target="_blank" rel="noopener">Buka</a>' +
@@ -211,65 +196,6 @@
     }).join('');
 
     tableBody.innerHTML = rows;
-
-    pageItems.forEach(function(video) {
-      loadVideoPreview(video);
-    });
-  }
-
-  async function loadVideoPreview(video) {
-    const container = document.getElementById('preview-' + video.firebaseKey);
-    if (!container) return;
-
-    if (previewCache.has(video.Link)) {
-      renderPreviewHtml(container, previewCache.get(video.Link));
-      return;
-    }
-
-    try {
-      const oembedUrl = TIKTOK_WEB + "/oembed?url=" + encodeURIComponent(video.Link);
-      const res = await fetch(oembedUrl);
-      if (!res.ok) {
-        throw new Error("Video dihapus / privat");
-      }
-      const data = await res.json();
-      if (!data || !data.thumbnail_url) {
-        throw new Error("Metadata tidak tersedia");
-      }
-
-      const info = {
-        status: 'ok',
-        author: data.author_name || 'Kreator TikTok',
-        title: data.title || '(Tanpa deskripsi)',
-        thumb: data.thumbnail_url
-      };
-      previewCache.set(video.Link, info);
-      renderPreviewHtml(container, info);
-    } catch (err) {
-      const errorInfo = { status: 'error' };
-      previewCache.set(video.Link, errorInfo);
-      renderPreviewHtml(container, errorInfo);
-    }
-  }
-
-  function renderPreviewHtml(container, info) {
-    if (!container) return;
-    if (info.status === 'error') {
-      container.innerHTML = '<span class="preview-error">⚠️ Error: Video dihapus / tidak tersedia</span>';
-      return;
-    }
-    container.innerHTML =
-      '<img class="preview-thumb" src="' + info.thumb + '" alt="thumb">' +
-      '<div class="preview-info">' +
-        '<span class="preview-author">@' + escapeHtml(info.author) + '</span>' +
-        '<span class="preview-title">' + escapeHtml(info.title) + '</span>' +
-      '</div>';
-  }
-
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   async function copyLink(url, btnElement) {
